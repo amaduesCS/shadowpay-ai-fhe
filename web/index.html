@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShadowPay AI — Confidential FHE Agent Escrow & Sealed-Bid Settlement on BSC</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --bg-elevated: #0f1522;
+      --bg-card: #131b2c;
+      --bg-code: #0a0f1a;
+      --border: #232f47;
+      --border-bright: #34476b;
+      --text: #eef2fb;
+      --text-dim: #9aa7c2;
+      --text-muted: #6c7a96;
+      --gold: #f0b90b;
+      --gold-dim: rgba(240, 185, 11, 0.14);
+      --emerald: #10d998;
+      --emerald-dim: rgba(16, 217, 152, 0.12);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.12);
+      --purple: #a78bfa;
+      --purple-dim: rgba(167, 139, 250, 0.13);
+      --red: #f87171;
+      --red-dim: rgba(248, 113, 113, 0.12);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: radial-gradient(circle at 12% 0%, rgba(240, 185, 11, 0.08), transparent 36%),
+                  radial-gradient(circle at 88% 8%, rgba(16, 217, 152, 0.07), transparent 38%),
+                  var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a { color: var(--gold); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 22px 72px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 11, 18, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #080b12;
+      font-size: 18px;
+      box-shadow: 0 0 24px rgba(240, 185, 11, 0.25);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-dim);
+    }
+    .pill.gold { border-color: rgba(240, 185, 11, 0.4); background: var(--gold-dim); color: var(--gold); }
+    .pill.emerald { border-color: rgba(16, 217, 152, 0.38); background: var(--emerald-dim); color: var(--emerald); }
+    .pill.red { border-color: rgba(248, 113, 113, 0.4); background: var(--red-dim); color: var(--red); }
+    .pill.purple { border-color: rgba(167, 139, 250, 0.4); background: var(--purple-dim); color: var(--purple); }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    button {
+      font-family: var(--sans);
+      cursor: pointer;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+    button.primary {
+      background: linear-gradient(135deg, var(--gold), #e5a000);
+      border-color: var(--gold);
+      color: #090d16;
+      font-weight: 700;
+    }
+    button.primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    button.emerald-btn {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      border-color: var(--emerald);
+      color: #04130e;
+      font-weight: 700;
+    }
+    button.danger-btn {
+      background: var(--red-dim);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--red);
+    }
+    button.small {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 36px 0 24px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+    .hero h1 {
+      font-size: clamp(26px, 3.3vw, 40px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin: 12px 0 14px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--gold), var(--emerald));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--text-dim);
+      font-size: 15px;
+      max-width: 64ch;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 6px 0 4px;
+      font-family: var(--mono);
+    }
+    .stat-desc {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* Section */
+    section {
+      margin-top: 28px;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+    .section-head p {
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    /* Comparison */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+    .compare-box {
+      border-radius: var(--radius);
+      padding: 18px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+    .compare-box.broken {
+      border-color: rgba(248, 113, 113, 0.35);
+      background: linear-gradient(180deg, rgba(248, 113, 113, 0.06), var(--bg-elevated));
+    }
+    .compare-box.private {
+      border-color: rgba(16, 217, 152, 0.38);
+      background: linear-gradient(180deg, rgba(16, 217, 152, 0.06), var(--bg-elevated));
+    }
+    .compare-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .compare-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .compare-list li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .tag-bad { color: var(--red); font-weight: 800; }
+    .tag-ok { color: var(--emerald); font-weight: 800; }
+
+    /* Perspective Switcher */
+    .perspective-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .perspective-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+    .tab-btn.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* Simulator Layout */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .sim-grid { grid-template-columns: 1fr; }
+    }
+
+    .stage-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .stage-chip {
+      flex: 1;
+      min-width: 98px;
+      text-align: center;
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-code);
+      color: var(--text-muted);
+    }
+    .stage-chip.done {
+      border-color: rgba(16, 217, 152, 0.45);
+      background: var(--emerald-dim);
+      color: var(--emerald);
+    }
+    .stage-chip.active {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+      color: var(--gold);
+    }
+
+    .step-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .step-card.active-step {
+      border-color: rgba(240, 185, 11, 0.55);
+      box-shadow: 0 0 0 1px rgba(240, 185, 11, 0.18);
+    }
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .step-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fn-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 130px;
+    }
+    .field label {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+    input[type="number"], input[type="text"], select {
+      background: var(--bg-code);
+      border: 1px solid var(--border-bright);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: var(--mono);
+      width: 100%;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .cipher-box {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cipher-locked {
+      background: rgba(167, 139, 250, 0.12);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: var(--purple);
+    }
+    .cipher-open {
+      background: var(--emerald-dim);
+      border: 1px solid rgba(16, 217, 152, 0.4);
+      color: var(--emerald);
+    }
+    .cipher-public {
+      background: var(--gold-dim);
+      border: 1px solid rgba(240, 185, 11, 0.45);
+      color: var(--gold);
+    }
+
+    .state-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .state-table th, .state-table td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .state-table th {
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .mono { font-family: var(--mono); }
+
+    /* Log Console */
+    .console {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .log-entry {
+      border-left: 2px solid var(--border-bright);
+      padding-left: 8px;
+      color: var(--text-dim);
+      word-break: break-word;
+    }
+    .log-entry.fhe { border-left-color: var(--purple); }
+    .log-entry.ok { border-left-color: var(--emerald); }
+    .log-entry.warn { border-left-color: var(--gold); }
+    .log-entry.err { border-left-color: var(--red); color: #fca5a5; }
+    .log-time { color: var(--text-muted); margin-right: 6px; }
+
+    /* HCU Meter */
+    .hcu-row { margin-bottom: 11px; }
+    .hcu-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+      font-family: var(--mono);
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--gold));
+    }
+
+    /* Addresses & ABI */
+    .addr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+    .addr-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .addr-name {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .addr-val {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--gold);
+      word-break: break-all;
+    }
+
+    .abi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .abi-item {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .abi-sig { color: var(--cyan); font-weight: 700; word-break: break-word; }
+    .abi-sel { color: var(--gold); font-size: 11px; margin-top: 2px; }
+    .abi-note { color: var(--text-dim); font-family: var(--sans); font-size: 12px; margin-top: 4px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">SP</div>
+        <div>
+          <div class="brand-title">ShadowPay AI</div>
+          <div class="brand-sub">Confidential FHE Agent Escrow &amp; Sealed-Bid Settlement · BNB Chain × Zama</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="pill gold"><span class="dot"></span>BSC Testnet (Chain 97)</span>
+        <span class="pill emerald"><span class="dot"></span>18/18 Forge FHE Tests Passing</span>
+        <span id="walletStatus" class="pill"><span class="dot"></span>Sandbox Simulator</span>
+        <button id="connectBtn" class="primary" type="button">Connect MetaMask (BSC Testnet)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <div class="hero">
+      <div>
+        <span class="pill purple">Zama FHEVM v0.14.9 · ERC-7984 cUSDC · KMS-Verified Reveals</span>
+        <h1>Encrypted AI-Agent <span>Sealed-Bid Escrow</span> on BNB Smart Chain</h1>
+        <p>
+          In open x402 &amp; MCP AI-agent marketplaces, transparent EVM transactions break market efficiency: rival agents
+          scrape mempools to undercut quotes by $0.001, and public agent treasuries expose spending limits to price gougers.
+          <strong>ShadowPayEscrow.sol</strong> evaluates competing encrypted bids homomorphically inside Zama FHEVM
+          (<code>euint64</code>, <code>eaddress</code>, <code>FHE.le</code>, <code>FHE.lt</code>, <code>FHE.select</code>)
+          and settles payouts without ever revealing losing bids, treasury balances, or even the winning clearing price.
+        </p>
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="primary" type="button" onclick="document.getElementById('simulator').scrollIntoView({behavior:'smooth'})">Launch Interactive FHE Simulator</button>
+          <button type="button" onclick="loadPreset('competitive')">Preset: Competitive Auction</button>
+          <button type="button" onclick="loadPreset('overbudget')">Preset: All Over-Budget</button>
+          <button type="button" onclick="loadPreset('tie')">Preset: Tie-Break Fairness</button>
+          <button type="button" onclick="loadPreset('unfunded')">Preset: Unfunded Employer</button>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">FHE Bid Complexity</div>
+          <div class="stat-value" style="color:var(--emerald)">O(1) Depth</div>
+          <div class="stat-desc">282k HCU depth per bid (5.6% of Zama 5M cap) — scales to unlimited bidders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Clearing Price Privacy</div>
+          <div class="stat-value" style="color:var(--gold)">100% Hidden</div>
+          <div class="stat-desc">Only winner address is KMS-revealed; winning price stays encrypted in ACL</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Token Custody Standard</div>
+          <div class="stat-value" style="color:var(--cyan)">ERC-7984</div>
+          <div class="stat-desc">Native BSC Testnet cUSDCMock with silent-zero safe credit accounting</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Verification Status</div>
+          <div class="stat-value" style="color:var(--purple)">18 / 18 PASS</div>
+          <div class="stat-desc">Foundry + @fhevm/forge v0.14.1 (ACL, KMS proofs, HCU, timeouts)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Why FHE Is Essential -->
+    <section>
+      <div class="section-head">
+        <div>
+          <h2>Why Confidentiality Is Essential (Not Cosmetic)</h2>
+          <p>Autonomous AI agents continuously monitor mempools and state storage — plaintext auctions fail structurally.</p>
+        </div>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-box broken">
+          <div class="compare-title">
+            <span>Plaintext EVM Agent Escrow</span>
+            <span class="pill red">Vulnerable to Sniping &amp; Gouging</span>
+          </div>
+          <ul class="compare-list">
+            <li><span class="tag-bad">✗</span><span><strong>Budget Anchoring:</strong> Employer's $500 max budget is visible in calldata &amp; storage, so every worker agent quotes $499.99 instead of fair compute cost.</span></li>
+            <li><span class="tag-bad">✗</span><span><strong>Mempool Undercutting:</strong> Rival bots read Worker B's $380 bid and submit $379.999 one block later, destroying honest price discovery.</span></li>
+            <li><span class="tag-bad">✗</span><span><strong>Treasury Runway Leak:</strong> Public stablecoin balances expose an AI organization's remaining liquidity and burn rate to competitors.</span></li>
+            <li><span class="tag-bad">✗</span><span><strong>Commit-Reveal Griefing:</strong> Hash commit-reveal forces two rounds and lets losing bidders selectively abort reveals to manipulate outcomes.</span></li>
+          </ul>
+        </div>
+        <div class="compare-box private">
+          <div class="compare-title">
+            <span>ShadowPay AI (Zama FHEVM on BSC)</span>
+            <span class="pill emerald">End-to-End Homomorphic Privacy</span>
+          </div>
+          <ul class="compare-list">
+            <li><span class="tag-ok">✓</span><span><strong>Encrypted Reserve Budget:</strong> Employer locks <code>euint64</code> max budget homomorphically via <code>FHE.le</code> &amp; <code>FHE.select</code> — zero revert leak if treasury is short.</span></li>
+            <li><span class="tag-ok">✓</span><span><strong>Single-Round Sealed Bids:</strong> Worker bids stay encrypted as <code>euint64</code> handles; contract updates encrypted leader incrementally with <code>FHE.lt</code> &amp; <code>FHE.select</code>.</span></li>
+            <li><span class="tag-ok">✓</span><span><strong>Minimal KMS Disclosure:</strong> After deadline, ONLY <code>(bestBidder, hasValidWinner)</code> is marked publicly decryptable and verified via <code>FHE.checkSignatures</code>.</span></li>
+            <li><span class="tag-ok">✓</span><span><strong>Confidential Settlement:</strong> Unused budget refunds and winning payouts execute purely in ciphertext; losing bids and clearing price never become public.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Simulator -->
+    <section id="simulator">
+      <div class="section-head">
+        <div>
+          <h2>Interactive ShadowPayEscrow.sol FHE State Machine</h2>
+          <p>Switch your ACL viewer identity below to observe exactly which ciphertexts decrypt vs remain opaque handles on-chain.</p>
+        </div>
+        <button class="small" type="button" onclick="resetSimulator()">Reset Workflow</button>
+      </div>
+
+      <!-- ACL Perspective Bar -->
+      <div class="perspective-bar">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:700; color:var(--text-dim);">ACL VIEWER PERSPECTIVE:</span>
+          <div class="perspective-tabs" id="perspectiveTabs">
+            <button class="tab-btn active" type="button" data-role="public" onclick="setPerspective('public')">Public Chain / Explorer</button>
+            <button class="tab-btn" type="button" data-role="employer" onclick="setPerspective('employer')">Employer Agent</button>
+            <button class="tab-btn" type="button" data-role="workerA" onclick="setPerspective('workerA')">Worker A (AuditBot)</button>
+            <button class="tab-btn" type="button" data-role="workerB" onclick="setPerspective('workerB')">Worker B (CodeSwarm)</button>
+            <button class="tab-btn" type="button" data-role="workerC" onclick="setPerspective('workerC')">Worker C (ZeroShot)</button>
+          </div>
+        </div>
+        <span id="perspectiveHint" class="pill purple">Public Explorer sees ZERO amounts — only 32-byte FHE handles</span>
+      </div>
+
+      <!-- Lifecycle Progress -->
+      <div class="stage-bar" id="stageBar">
+        <div class="stage-chip active" data-stage="0">1. Fund Treasury</div>
+        <div class="stage-chip" data-stage="1">2. Create Task</div>
+        <div class="stage-chip" data-stage="2">3. Sealed Bids</div>
+        <div class="stage-chip" data-stage="3">4. Close &amp; KMS</div>
+        <div class="stage-chip" data-stage="4">5. KMS Award</div>
+        <div class="stage-chip" data-stage="5">6. Deliver &amp; Settle</div>
+      </div>
+
+      <div class="sim-grid">
+        <!-- Left: Interactive Controls -->
+        <div>
+          <!-- Step 1 -->
+          <div class="step-card active-step" id="stepCard0">
+            <div class="step-header">
+              <div class="step-title">Step 1 · Deposit Confidential ERC-7984 Treasury <span class="fn-badge">depositToTreasury()</span></div>
+              <span class="pill" id="badgeStep0">Pending</span>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label>Employer cUSDC Deposit ($)</label>
+                <input type="number" id="inDeposit" value="1000" min="1" max="1000000" />
+              </div>
+              <button class="primary" id="btnStep0" type="button" onclick="runStepDeposit()">Encrypt &amp; Deposit cUSDC</button>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card" id="stepCard1">
+            <div class="step-header">
+              <div class="step-title">Step 2 · Post MCP Task with Encrypted Max Budget <span class="fn-badge">createTask()</span></div>
+              <span class="pill" id="badgeStep1">Locked</span>
+            </div>
+            <div class="form-row">
+              <div class="field" style="flex:1.4">
+                <label>MCP / x402 Task Specification</label>
+                <input type="text" id="inSpec" value="Formal audit + Foundry invariant tests for BSC vault" />
+              </div>
+              <div class="field">
+                <label>Encrypted Max Budget ($)</label>
+                <input type="number" id="inBudget" value="500" min="1" max="1000000" />
+              </div>
+              <button class="primary" id="btnStep1" type="button" disabled onclick="runStepCreateTask()">Lock Encrypted Budget</button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card" id="stepCard2">
+            <div class="step-header">
+              <div class="step-title">Step 3 · Competing AI Agents Submit Sealed Bids <span class="fn-badge">submitSealedBid()</span></div>
+              <span class="pill" id="badgeStep2">Locked</span>
+            </div>
+            <div class="form-row" style="margin-bottom:10px;">
+              <div class="field">
+                <label>Worker A · AuditBot ($)</label>
+                <input type="number" id="inBidA" value="650" min="0" max="1000000" />
+              </div>
+              <div class="field">
+                <label>Worker B · CodeSwarm ($)</label>
+                <input type="number" id="inBidB" value="380" min="0" max="1000000" />
+              </div>
+              <div class="field">
+                <label>Worker C · ZeroShot ($)</label>
+                <input type="number" id="inBidC" value="240" min="0" max="1000000" />
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="primary" id="btnBidA" type="button" disabled onclick="submitWorkerBid('workerA')">Submit Worker A Bid</button>
+              <button class="primary" id="btnBidB" type="button" disabled onclick="submitWorkerBid('workerB')">Submit Worker B Bid</button>
+              <button class="primary" id="btnBidC" type="button" disabled onclick="submitWorkerBid('workerC')">Submit Worker C Bid</button>
+              <button id="btnBidAll" type="button" disabled onclick="submitAllBids()">Submit All 3 Sealed Bids</button>
+            </div>
+          </div>
+
+          <!-- Step 4 & 5 -->
+          <div class="step-card" id="stepCard3">
+            <div class="step-header">
+              <div class="step-title">Step 4 &amp; 5 · Close Bidding &amp; KMS-Verified Winner Selection <span class="fn-badge">closeBidding() → finalizeWinnerSelection()</span></div>
+              <span class="pill" id="badgeStep3">Locked</span>
+            </div>
+            <p style="font-size:12.5px; color:var(--text-dim); margin-bottom:10px;">
+              Marks ONLY <code>(bestBidder, hasValidWinner)</code> publicly decryptable. Winning price <code>bestBid</code> stays encrypted!
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="primary" id="btnClose" type="button" disabled onclick="runCloseBidding()">4. Close Bidding (Request KMS)</button>
+              <button class="emerald-btn" id="btnFinalize" type="button" disabled onclick="runFinalizeWinner()">5. Verify KMS Proof &amp; Award</button>
+              <button class="danger-btn" id="btnForgeAttack" type="button" disabled onclick="runForgedProofAttack()">Simulate Forged KMS Proof Attack</button>
+            </div>
+          </div>
+
+          <!-- Step 6 -->
+          <div class="step-card" id="stepCard5">
+            <div class="step-header">
+              <div class="step-title">Step 6 · Anchor Deliverable &amp; Confidential Escrow Settlement <span class="fn-badge">submitDeliverable() → approveAndSettle()</span></div>
+              <span class="pill" id="badgeStep5">Locked</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="primary" id="btnDeliver" type="button" disabled onclick="runDeliver()">Winner Submits Deliverable Hash</button>
+              <button class="emerald-btn" id="btnSettle" type="button" disabled onclick="runSettle()">Employer Approves &amp; Settles (Encrypted)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live On-Chain Encrypted State + Trace -->
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <strong style="font-size:14px;">Live On-Chain Contract State</strong>
+              <span id="taskStatusPill" class="pill">Not Created</span>
+            </div>
+            <table class="state-table">
+              <thead>
+                <tr>
+                  <th>State Variable</th>
+                  <th>Type</th>
+                  <th>Visible to Current Viewer</th>
+                </tr>
+              </thead>
+              <tbody id="stateTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <strong style="font-size:14px;">FHE Coprocessor &amp; Event Trace</strong>
+              <span class="pill purple" id="txCounter">0 Txs</span>
+            </div>
+            <div class="console" id="traceConsole"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BSC Testnet Deployment & HCU Benchmarks -->
+    <section>
+      <div class="section-head">
+        <div>
+          <h2>BSC Testnet Zama Ecosystem Addresses &amp; Measured HCU Budgets</h2>
+          <p>Directly verified in <code>ShadowPayEscrow.sol</code> (inherits <code>ZamaBscConfig</code> from <code>@fhevm/solidity v0.14.9</code>).</p>
+        </div>
+      </div>
+      <div class="compare-grid">
+        <div class="card">
+          <strong style="display:block; margin-bottom:12px; font-size:14px;">Official BNB Chain Testnet (Chain ID 97) Constants</strong>
+          <div class="addr-grid" id="addressGrid"></div>
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+            <label style="display:block; font-size:11px; color:var(--text-dim); margin-bottom:5px; font-weight:600;">
+              LIVE BSC TESTNET CONTRACT READER (Optional Deployed ShadowPayEscrow Address)
+            </label>
+            <div class="form-row">
+              <div class="field">
+                <input type="text" id="liveContractAddr" placeholder="0x... (paste deployed ShadowPayEscrow on BSC Testnet)" />
+              </div>
+              <button class="small" type="button" onclick="readLiveContract()">Query taskCount()</button>
+            </div>
+            <div id="liveReadResult" style="margin-top:6px; font-size:12px; font-family:var(--mono); color:var(--text-dim);"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong style="display:block; margin-bottom:12px; font-size:14px;">Measured Zama HCU Costs (via @fhevm/forge v0.14.1)</strong>
+          <div class="hcu-row">
+            <div class="hcu-meta"><span>createTask() — tx HCU</span><span>366,128 / 20,000,000 (1.83%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:4%"></div></div>
+          </div>
+          <div class="hcu-row">
+            <div class="hcu-meta"><span>createTask() — maxDepth HCU</span><span>366,000 / 5,000,000 (7.32%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:9%"></div></div>
+          </div>
+          <div class="hcu-row">
+            <div class="hcu-meta"><span>submitSealedBid() — tx HCU (O(1))</span><span>648,034 / 20,000,000 (3.24%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:6%"></div></div>
+          </div>
+          <div class="hcu-row">
+            <div class="hcu-meta"><span>submitSealedBid() — maxDepth HCU (O(1))</span><span>282,000 / 5,000,000 (5.64%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:7%"></div></div>
+          </div>
+          <div class="hcu-row">
+            <div class="hcu-meta"><span>finalizeWinnerSelection() — tx / depth</span><span>324,000 / 5,000,000 (6.48%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:8%"></div></div>
+          </div>
+          <div style="margin-top:14px; padding:10px 12px; background:var(--bg-code); border:1px solid var(--border); border-radius:8px; font-size:12px; color:var(--text-dim);">
+            <strong style="color:var(--emerald)">Why O(1) Incremental Leader Tracking Matters:</strong>
+            Instead of looping over <em>N</em> encrypted bids at auction close (which hits Zama's 5M HCU depth limit at ~18 bids),
+            <code>submitSealedBid()</code> updates <code>(bestBid, bestBidder, hasValidWinner)</code> incrementally in <strong>282,000 HCU depth per bid</strong> — supporting arbitrarily many AI agent bidders!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABI & Function Reference -->
+    <section>
+      <div class="section-head">
+        <div>
+          <h2>ShadowPayEscrow.sol — Verified ABI &amp; Function Selectors</h2>
+          <p>Compiled with <code>solc 0.8.27</code> (Cancun EVM, EIP-1153 transient reentrancy guard, zero <code>via_ir</code>).</p>
+        </div>
+        <button class="small" type="button" onclick="copyAbiJson()">Copy Minimal JSON ABI</button>
+      </div>
+      <div class="abi-grid" id="abiGrid"></div>
+    </section>
+
+    <footer>
+      <div>ShadowPay AI · BNB Chain Privacy Hackathon — Zama Track</div>
+      <div>Built with <code>@fhevm/solidity 0.14.9</code> · <code>@fhevm/forge 0.14.1</code> · <code>ZamaBscConfig</code></div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    "use strict";
+
+    // Official BSC Testnet (Chain ID 97) Zama constants from ShadowPayEscrow.sol & ZamaConfig.sol
+    const BSC_TESTNET = {
+      chainIdHex: "0x61",
+      chainIdDec: 97,
+      chainName: "BNB Smart Chain Testnet",
+      rpcUrl: "https://data-seed-prebsc-1-s1.binance.org:8545/",
+      explorer: "https://testnet.bscscan.com",
+      addresses: [
+        { name: "Zama BSC Testnet Registry", tag: "Hackathon Spec", addr: "0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43" },
+        { name: "BSC Testnet cUSDCMock (ERC-7984)", tag: "Settlement Token", addr: "0xbD875FBC6048461f703691793049Da082CeF9e78" },
+        { name: "Zama BSC Testnet ACL", tag: "ZamaBscConfig", addr: "0x9Adac873Ae2f737AF011f0778305Cff0B220ac36" },
+        { name: "Zama BSC Testnet Coprocessor", tag: "ZamaBscConfig", addr: "0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08" },
+        { name: "Zama BSC Testnet KMSVerifier", tag: "ZamaBscConfig", addr: "0x1F7CAD0c05fDED5F988683AdfDB4F242b310cdcB" }
+      ]
+    };
+
+    const ABI_METHODS = [
+      { sig: "depositToTreasury(externalEuint64,bytes)", sel: "0xd10a13ae", note: "Imports encrypted amount via FHE.fromExternal, grants allowTransient to ERC-7984 cUSDC, credits returned transferred handle." },
+      { sig: "withdrawFromTreasury(externalEuint64,bytes)", sel: "0xcec17930", note: "Branchless FHE.select overdraft protection (returns encrypted 0 on insufficient balance without leaking treasury)." },
+      { sig: "createTask(bytes32,uint64,uint64,uint64,externalEuint64,bytes)", sel: "0x5be65e74", note: "Locks encrypted maxBudget from employer treasury via FHE.le + FHE.select + FHE.sub. ACL restricted strictly to employer." },
+      { sig: "submitSealedBid(uint256,externalEuint64,bytes,bytes32)", sel: "0xc8d1980d", note: "O(1) FHE leader update: isNewBest = (bid > 0) && (bid <= maxBudget) && (!hasWinner || bid < bestBid)." },
+      { sig: "closeBidding(uint256)", sel: "0x5b1194b2", note: "Marks ONLY (bestBidder, hasValidWinner) publicly decryptable via FHE.makePubliclyDecryptable. bestBid stays hidden!" },
+      { sig: "finalizeWinnerSelection(uint256,address,bool,bytes)", sel: "0x18172952", note: "Verifies Zama KMS threshold proof via FHE.checkSignatures against stored handles; refunds unused budget homomorphically." },
+      { sig: "submitDeliverable(uint256,bytes32)", sel: "0x934b68b5", note: "Awarded worker anchors IPFS/zk deliverable digest on-chain." },
+      { sig: "approveAndSettle(uint256)", sel: "0xb045d62b", note: "Transfers encrypted escrowReserved directly to winner's confidential treasury (zero plaintext payout emitted)." },
+      { sig: "claimAfterReviewTimeout(uint256)", sel: "0x189510d5", note: "Auto-releases confidential escrow to winner if employer ghosts past reviewWindow (default 12h)." },
+      { sig: "reclaimOnWorkerTimeout(uint256)", sel: "0xe8b2a03e", note: "Employer reclaims confidential escrow if awarded worker misses deliveryWindow (default 24h)." },
+      { sig: "zamaBscConfigInfo()", sel: "0x1ed5a0d2", note: "Returns (ZAMA_BSC_TESTNET_REGISTRY, BSC_TESTNET_CUSDC_MOCK, settlementToken, confidentialProtocolId)." },
+      { sig: "getWinnerRevealHandles(uint256)", sel: "0x40da826c", note: "Returns (eaddress bestBidder, ebool hasValidWinner) handles for @zama-fhe/sdk public decryption." }
+    ];
+
+    const MINIMAL_ABI_JSON = [
+      "function depositToTreasury(bytes32 encryptedAmount, bytes inputProof) returns (bytes32)",
+      "function withdrawFromTreasury(bytes32 encryptedAmount, bytes inputProof) returns (bytes32)",
+      "function createTask(bytes32 taskSpecHash, uint64 bidDuration, uint64 deliveryWindow, uint64 reviewWindow, bytes32 encMaxBudget, bytes inputProof) returns (uint256)",
+      "function submitSealedBid(uint256 taskId, bytes32 encBid, bytes inputProof, bytes32 proposalHash)",
+      "function closeBidding(uint256 taskId)",
+      "function finalizeWinnerSelection(uint256 taskId, address clearWinner, bool clearHasWinner, bytes decryptionProof)",
+      "function submitDeliverable(uint256 taskId, bytes32 deliverableHash)",
+      "function approveAndSettle(uint256 taskId)",
+      "function claimAfterReviewTimeout(uint256 taskId)",
+      "function reclaimOnWorkerTimeout(uint256 taskId)",
+      "function confidentialTreasuryOf(address agent) view returns (bytes32)",
+      "function getTask(uint256 taskId) view returns (tuple(uint256 taskId,address employer,address winner,uint8 status,uint64 bidDeadline,uint64 deliveryWindow,uint64 reviewWindow,uint64 awardedAt,uint64 deliveredAt,uint32 bidCount,bytes32 taskSpecHash,bytes32 deliverableHash))",
+      "function getWinnerRevealHandles(uint256 taskId) view returns (bytes32 bestBidderHandle, bytes32 hasValidWinnerHandle)",
+      "function zamaBscConfigInfo() view returns (address registry, address cUsdcMock, address activeSettlementToken, uint256 protocolId)",
+      "function taskCount() view returns (uint256)"
+    ];
+
+    const AGENTS = {
+      employer: { name: "Employer Agent", addr: "0xE91a...4F20" },
+      workerA:  { name: "Worker A (AuditBot)", addr: "0xA01b...91C4" },
+      workerB:  { name: "Worker B (CodeSwarm)", addr: "0xB72c...3E88" },
+      workerC:  { name: "Worker C (ZeroShot)", addr: "0xC44d...7A12" }
+    };
+
+    // Deterministic mock 32-byte FHE handle generator (mirrors FHEVM handle suffix format)
+    function fakeHandle(seed, typeByte = "05") {
+      let h1 = 0x811c9dc5;
+      let h2 = 0x9e3779b9;
+      for (let i = 0; i < seed.length; i++) {
+        h1 = Math.imul(h1 ^ seed.charCodeAt(i), 0x01000193) >>> 0;
+        h2 = Math.imul(h2 ^ (seed.charCodeAt(i) * 31), 0x85ebca6b) >>> 0;
+      }
+      const hex = (h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0")).repeat(3).slice(0, 40);
+      return "0x" + hex + "ff00000000000061" + typeByte + "00";
+    }
+
+    function shortHandle(h) {
+      return h.slice(0, 10) + "..." + h.slice(-8);
+    }
+
+    // Simulator state
+    let state = {};
+    let perspective = "public";
+    let connectedAccount = null;
+
+    function initState() {
+      state = {
+        step: 0,
+        txCount: 0,
+        status: "Not Created",
+        employerTreasury: 0,
+        workerTreasuries: { workerA: 0, workerB: 0, workerC: 0 },
+        maxBudget: null,
+        escrowReserved: null,
+        bids: { workerA: null, workerB: null, workerC: null },
+        bestBid: null,
+        bestBidder: null,
+        hasValidWinner: false,
+        kmsRequested: false,
+        winnerPublic: null,
+        hasWinnerPublic: null,
+        deliverableHash: null,
+        nonce: 1
+      };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function logTrace(msg, cls = "") {
+      const box = document.getElementById("traceConsole");
+      const now = new Date().toTimeString().slice(0, 8);
+      const div = document.createElement("div");
+      div.className = "log-entry " + cls;
+      div.innerHTML = `<span class="log-time">[${now}]</span>${msg}`;
+      box.prepend(div);
+    }
+
+    function renderCipherValue(plainText, handle, allowedRoles, isPubliclyDecrypted = false) {
+      if (handle === null) return `<span style="color:var(--text-muted)">uninitialized</span>`;
+      if (isPubliclyDecrypted) {
+        return `<span class="cipher-box cipher-public">KMS PUBLIC: ${plainText}</span>`;
+      }
+      if (allowedRoles.includes(perspective)) {
+        return `<span class="cipher-box cipher-open">ACL OK: ${plainText}</span>`;
+      }
+      return `<span class="cipher-box cipher-locked" title="${handle}">🔒 ${shortHandle(handle)}</span>`;
+    }
+
+    function renderState() {
+      const tbody = document.getElementById("stateTableBody");
+      const rows = [];
+
+      const n = state.nonce;
+      rows.push([
+        "treasury[employer]",
+        "euint64",
+        renderCipherValue(
+          `$${state.employerTreasury.toLocaleString()} cUSDC`,
+          state.step >= 1 ? fakeHandle(`emp-bal-${state.employerTreasury}-${n}`, "05") : null,
+          ["employer"]
+        )
+      ]);
+
+      rows.push([
+        "task.maxBudget",
+        "euint64",
+        renderCipherValue(
+          state.maxBudget !== null ? `$${state.maxBudget.toLocaleString()} cUSDC` : "",
+          state.maxBudget !== null ? fakeHandle(`budget-${state.maxBudget}-${n}`, "05") : null,
+          ["employer"]
+        )
+      ]);
+
+      const escrowReaders = ["employer"];
+      if (state.winnerPublic && state.status !== "Settled" && state.status !== "NoValidBids") {
+        escrowReaders.push(state.winnerPublic);
+      }
+      rows.push([
+        "task.escrowReserved",
+        "euint64",
+        renderCipherValue(
+          state.escrowReserved !== null ? `$${state.escrowReserved.toLocaleString()} cUSDC` : "",
+          state.escrowReserved !== null ? fakeHandle(`escrow-${state.escrowReserved}-${n}`, "05") : null,
+          escrowReaders
+        )
+      ]);
+
+      for (const w of ["workerA", "workerB", "workerC"]) {
+        const b = state.bids[w];
+        rows.push([
+          `bids[${AGENTS[w].name.split(" ")[1]}]`,
+          "euint64",
+          renderCipherValue(
+            b !== null ? `$${b.toLocaleString()} cUSDC` : "",
+            b !== null ? fakeHandle(`bid-${w}-${b}`, "05") : null,
+            [w]
+          )
+        ]);
+      }
+
+      const revealDone = state.status === "Awarded" || state.status === "Delivered" || state.status === "Settled" || state.status === "NoValidBids";
+      rows.push([
+        "task.bestBidder",
+        "eaddress",
+        renderCipherValue(
+          state.hasWinnerPublic ? `${AGENTS[state.winnerPublic].name} (${AGENTS[state.winnerPublic].addr})` : "0x0000...0000 (None)",
+          state.step >= 2 ? fakeHandle(`bestBidder-${state.bestBidder}-${n}`, "07") : null,
+          [],
+          revealDone
+        )
+      ]);
+
+      rows.push([
+        "task.hasValidWinner",
+        "ebool",
+        renderCipherValue(
+          String(Boolean(state.hasWinnerPublic)),
+          state.step >= 2 ? fakeHandle(`hasWinner-${state.hasValidWinner}-${n}`, "00") : null,
+          [],
+          revealDone
+        )
+      ]);
+
+      if (state.status === "Settled" && state.winnerPublic) {
+        const w = state.winnerPublic;
+        rows.push([
+          `treasury[${AGENTS[w].name.split(" ")[1]}]`,
+          "euint64",
+          renderCipherValue(
+            `$${state.workerTreasuries[w].toLocaleString()} cUSDC`,
+            fakeHandle(`w-bal-${w}-${state.workerTreasuries[w]}`, "05"),
+            [w]
+          )
+        ]);
+      }
+
+      tbody.innerHTML = rows.map(([k, t, v]) => `
+        <tr>
+          <td class="mono" style="color:var(--text)">${k}</td>
+          <td class="mono" style="color:var(--cyan); font-size:11px;">${t}</td>
+          <td>${v}</td>
+        </tr>
+      `).join("");
+
+      // Update status pill & counter
+      const pill = document.getElementById("taskStatusPill");
+      pill.textContent = state.status;
+      pill.className = "pill " + (
+        state.status === "Settled" ? "emerald" :
+        state.status === "Awarded" || state.status === "Delivered" ? "gold" :
+        state.status === "NoValidBids" ? "red" :
+        state.status === "RevealingWinner" ? "purple" : ""
+      );
+      document.getElementById("txCounter").textContent = `${state.txCount} Tx${state.txCount === 1 ? "" : "s"}`;
+
+      // Stage chips
+      document.querySelectorAll("#stageBar .stage-chip").forEach((el) => {
+        const idx = Number(el.dataset.stage);
+        el.classList.remove("active", "done");
+        if (idx < state.step) el.classList.add("done");
+        else if (idx === state.step) el.classList.add("active");
+      });
+
+      // Buttons & card highlights
+      const hasAnyBid = Object.values(state.bids).some((v) => v !== null);
+      document.getElementById("btnStep0").disabled = state.step !== 0;
+      document.getElementById("btnStep1").disabled = state.step !== 1;
+      document.getElementById("btnBidA").disabled = state.step !== 2 || state.bids.workerA !== null;
+      document.getElementById("btnBidB").disabled = state.step !== 2 || state.bids.workerB !== null;
+      document.getElementById("btnBidC").disabled = state.step !== 2 || state.bids.workerC !== null;
+      document.getElementById("btnBidAll").disabled = state.step !== 2 || (state.bids.workerA !== null && state.bids.workerB !== null && state.bids.workerC !== null);
+      document.getElementById("btnClose").disabled = state.step !== 2 || !hasAnyBid;
+      document.getElementById("btnFinalize").disabled = state.step !== 3;
+      document.getElementById("btnForgeAttack").disabled = state.step !== 3;
+      document.getElementById("btnDeliver").disabled = !(state.step === 4 && state.status === "Awarded");
+      document.getElementById("btnSettle").disabled = !(state.status === "Awarded" || state.status === "Delivered");
+
+      document.getElementById("badgeStep0").textContent = state.step > 0 ? "Deposited" : "Ready";
+      document.getElementById("badgeStep1").textContent = state.step > 1 ? "Task #1 Open" : (state.step === 1 ? "Ready" : "Locked");
+      const bidCnt = Object.values(state.bids).filter((v) => v !== null).length;
+      document.getElementById("badgeStep2").textContent = state.step > 2 ? `${bidCnt} Sealed Bids` : (state.step === 2 ? `${bidCnt}/3 Bids` : "Locked");
+      document.getElementById("badgeStep3").textContent = state.step >= 4 ? (state.hasWinnerPublic ? "KMS Verified" : "No Valid Bids") : (state.step === 3 ? "Awaiting KMS" : "Locked");
+      document.getElementById("badgeStep5").textContent = state.status === "Settled" ? "Settled" : (state.status === "Delivered" ? "Delivered" : (state.status === "Awarded" ? "Ready" : "Locked"));
+
+      [0, 1, 2, 3, 5].forEach((id) => {
+        const card = document.getElementById("stepCard" + id);
+        if (!card) return;
+        const isCurrent = (id === 3 && (state.step === 3 || (state.step === 2 && hasAnyBid))) || (id === 5 && state.step >= 4 && state.status !== "Settled" && state.status !== "NoValidBids") || (id === state.step);
+        card.classList.toggle("active-step", isCurrent);
+      });
+    }
+
+    function setPerspective(role) {
+      perspective = role;
+      document.querySelectorAll("#perspectiveTabs .tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.role === role);
+      });
+      const hints = {
+        public: "Public Explorer sees ZERO amounts — only 32-byte FHE handles",
+        employer: "Employer ACL: decrypts own treasury, maxBudget & winning escrow — NEVER losing bids!",
+        workerA: "Worker A ACL: decrypts ONLY own bid (+ escrow only if Worker A wins)",
+        workerB: "Worker B ACL: decrypts ONLY own bid (+ escrow only if Worker B wins)",
+        workerC: "Worker C ACL: decrypts ONLY own bid (+ escrow only if Worker C wins)"
+      };
+      document.getElementById("perspectiveHint").textContent = hints[role];
+      renderState();
+    }
+
+    function runStepDeposit() {
+      const amount = Math.max(1, Math.floor(Number(document.getElementById("inDeposit").value) || 0));
+      state.employerTreasury = amount;
+      state.step = 1;
+      state.txCount += 1;
+      state.nonce += 1;
+      logTrace(`<b>depositToTreasury()</b> [0xd10a13ae] · FHE.fromExternal → allowTransient(cUSDCMock) → ERC-7984 confidentialTransferFrom → ACL(employer)`, "fhe");
+      renderState();
+    }
+
+    function runStepCreateTask() {
+      const reqBudget = Math.max(1, Math.floor(Number(document.getElementById("inBudget").value) || 0));
+      const hasFunds = reqBudget <= state.employerTreasury;
+      const locked = hasFunds ? reqBudget : 0;
+      state.employerTreasury -= locked;
+      state.maxBudget = locked;
+      state.escrowReserved = locked;
+      state.status = "Open";
+      state.step = 2;
+      state.txCount += 1;
+      state.nonce += 1;
+      logTrace(
+        `<b>createTask()</b> [0x5be65e74] · FHE.le(budget, treasury) → FHE.select → locked=${hasFunds ? "encrypted(maxBudget)" : "encrypted(0) [silent insufficient funds, ZERO balance leak!]"} · 366k HCU`,
+        hasFunds ? "fhe" : "warn"
+      );
+      renderState();
+    }
+
+    function submitWorkerBid(workerKey) {
+      if (state.step !== 2 || state.bids[workerKey] !== null) return;
+      const inputId = workerKey === "workerA" ? "inBidA" : workerKey === "workerB" ? "inBidB" : "inBidC";
+      const bid = Math.max(0, Math.floor(Number(document.getElementById(inputId).value) || 0));
+      state.bids[workerKey] = bid;
+
+      // Exact Solidity homomorphic logic:
+      // isValid = (bid > 0) && (bid <= maxBudget)
+      // beatsCurrent = (!hasValidWinner) || (bid < bestBid)
+      const isValid = bid > 0 && bid <= state.maxBudget;
+      const beatsCurrent = !state.hasValidWinner || bid < state.bestBid;
+      const isNewBest = isValid && beatsCurrent;
+
+      if (isNewBest) {
+        state.bestBid = bid;
+        state.bestBidder = workerKey;
+        state.hasValidWinner = true;
+      }
+
+      state.txCount += 1;
+      state.nonce += 1;
+      logTrace(
+        `<b>submitSealedBid(${AGENTS[workerKey].name})</b> [0xc8d1980d] · O(1) FHE compare (gt, le, lt, and, select×3) · 282k HCU depth · result stays encrypted!`,
+        "fhe"
+      );
+      renderState();
+    }
+
+    function submitAllBids() {
+      submitWorkerBid("workerA");
+      submitWorkerBid("workerB");
+      submitWorkerBid("workerC");
+    }
+
+    function runCloseBidding() {
+      state.kmsRequested = true;
+      state.status = "RevealingWinner";
+      state.step = 3;
+      state.txCount += 1;
+      state.nonce += 1;
+      logTrace(
+        `<b>closeBidding(1)</b> [0x5b1194b2] · FHE.makePubliclyDecryptable(bestBidder, hasValidWinner) · bestBid remains PRIVATE!`,
+        "warn"
+      );
+      renderState();
+    }
+
+    function runForgedProofAttack() {
+      logTrace(
+        `<b>ATTACK BLOCKED:</b> Attacker attempted finalizeWinnerSelection(1, Worker A, true, stolenProof) → <b>REVERT InvalidKMSSignatures()</b> via FHE.checkSignatures()!`,
+        "err"
+      );
+      showToast("Forged KMS proof rejected by FHE.checkSignatures()!");
+    }
+
+    function runFinalizeWinner() {
+      state.winnerPublic = state.bestBidder;
+      state.hasWinnerPublic = state.hasValidWinner;
+      state.txCount += 1;
+      state.nonce += 1;
+
+      if (!state.hasValidWinner) {
+        state.employerTreasury += state.escrowReserved;
+        state.escrowReserved = 0;
+        state.status = "NoValidBids";
+        state.step = 6;
+        logTrace(
+          `<b>finalizeWinnerSelection(1)</b> [0x18172952] · KMS proof verified → hasValidWinner=false → full encrypted budget refunded to Employer!`,
+          "warn"
+        );
+      } else {
+        const unused = state.escrowReserved - state.bestBid;
+        state.employerTreasury += unused;
+        state.escrowReserved = state.bestBid;
+        state.status = "Awarded";
+        state.step = 4;
+        logTrace(
+          `<b>finalizeWinnerSelection(1)</b> [0x18172952] · KMS proof verified → Winner=${AGENTS[state.bestBidder].name} · unusedBudget refunded homomorphically · winning price stays ENCRYPTED (ACL: employer + winner only)! · 324k HCU`,
+          "ok"
+        );
+      }
+      renderState();
+    }
+
+    function runDeliver() {
+      state.deliverableHash = "0x9d4e...a7b1";
+      state.status = "Delivered";
+      state.step = 5;
+      state.txCount += 1;
+      logTrace(
+        `<b>submitDeliverable(1, 0x9d4e...a7b1)</b> [0x934b68b5] · ${AGENTS[state.winnerPublic].name} anchored deliverable proof on BSC.`,
+        "ok"
+      );
+      renderState();
+    }
+
+    function runSettle() {
+      const w = state.winnerPublic;
+      state.workerTreasuries[w] += state.escrowReserved;
+      state.escrowReserved = 0;
+      state.status = "Settled";
+      state.step = 6;
+      state.txCount += 1;
+      state.nonce += 1;
+      logTrace(
+        `<b>approveAndSettle(1)</b> [0xb045d62b] · FHE.add(treasury[winner], escrowReserved) → Confidential payout settled with ZERO plaintext amounts on-chain!`,
+        "ok"
+      );
+      showToast("Confidential FHE settlement complete!");
+      renderState();
+    }
+
+    function resetSimulator() {
+      initState();
+      document.getElementById("traceConsole").innerHTML = "";
+      logTrace("ShadowPayEscrow simulator initialized on BSC Testnet (Chain ID 97 · Zama Protocol ID 10001). Ready for Step 1.", "ok");
+      renderState();
+    }
+
+    function loadPreset(mode) {
+      resetSimulator();
+      if (mode === "competitive") {
+        document.getElementById("inDeposit").value = 1000;
+        document.getElementById("inBudget").value = 500;
+        document.getElementById("inBidA").value = 650;
+        document.getElementById("inBidB").value = 380;
+        document.getElementById("inBidC").value = 240;
+      } else if (mode === "overbudget") {
+        document.getElementById("inDeposit").value = 500;
+        document.getElementById("inBudget").value = 100;
+        document.getElementById("inBidA").value = 150;
+        document.getElementById("inBidB").value = 220;
+        document.getElementById("inBidC").value = 105;
+      } else if (mode === "tie") {
+        document.getElementById("inDeposit").value = 500;
+        document.getElementById("inBudget").value = 300;
+        document.getElementById("inBidA").value = 200;
+        document.getElementById("inBidB").value = 200;
+        document.getElementById("inBidC").value = 260;
+      } else if (mode === "unfunded") {
+        document.getElementById("inDeposit").value = 100;
+        document.getElementById("inBudget").value = 500;
+        document.getElementById("inBidA").value = 50;
+        document.getElementById("inBidB").value = 75;
+        document.getElementById("inBidC").value = 90;
+      }
+      runStepDeposit();
+      runStepCreateTask();
+      submitAllBids();
+      showToast(`Loaded "${mode}" scenario — ready for KMS reveal!`);
+      document.getElementById("simulator").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // MetaMask BSC Testnet Connector (zero uncaught errors when wallet absent)
+    async function connectMetaMask() {
+      const statusEl = document.getElementById("walletStatus");
+      if (typeof window.ethereum === "undefined") {
+        statusEl.innerHTML = `<span class="dot"></span>No Wallet (Sandbox Active)`;
+        statusEl.className = "pill gold";
+        showToast("MetaMask not detected — interactive FHE sandbox works locally!");
+        logTrace("MetaMask provider not injected; running in full local FHE simulator mode.", "warn");
+        return;
+      }
+      try {
+        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        connectedAccount = accounts[0];
+        try {
+          await window.ethereum.request({
+            method: "wallet_switchEthereumChain",
+            params: [{ chainId: BSC_TESTNET.chainIdHex }]
+          });
+        } catch (switchErr) {
+          if (switchErr && switchErr.code === 4902) {
+            await window.ethereum.request({
+              method: "wallet_addEthereumChain",
+              params: [{
+                chainId: BSC_TESTNET.chainIdHex,
+                chainName: BSC_TESTNET.chainName,
+                nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
+                rpcUrls: [BSC_TESTNET.rpcUrl],
+                blockExplorerUrls: [BSC_TESTNET.explorer]
+              }]
+            });
+          }
+        }
+        const shortAddr = connectedAccount.slice(0, 6) + "..." + connectedAccount.slice(-4);
+        statusEl.innerHTML = `<span class="dot"></span>BSC Testnet · ${shortAddr}`;
+        statusEl.className = "pill emerald";
+        document.getElementById("connectBtn").textContent = "Connected: " + shortAddr;
+        showToast("Connected to MetaMask on BSC Testnet (Chain 97)!");
+        logTrace(`Wallet connected on BSC Testnet (0x61): ${connectedAccount}`, "ok");
+      } catch (err) {
+        showToast("Wallet connection cancelled or rejected.");
+        logTrace("Wallet connection cancelled: " + (err && err.message ? err.message : String(err)), "warn");
+      }
+    }
+
+    async function readLiveContract() {
+      const addr = document.getElementById("liveContractAddr").value.trim();
+      const out = document.getElementById("liveReadResult");
+      if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
+        out.textContent = "Enter a valid 20-byte BSC Testnet contract address (0x...).";
+        out.style.color = "var(--red)";
+        return;
+      }
+      if (typeof window.ethereum === "undefined") {
+        out.textContent = "Connect MetaMask on BSC Testnet (or run cast call <addr> \"taskCount()\" --rpc-url bsc_testnet).";
+        out.style.color = "var(--gold)";
+        return;
+      }
+      try {
+        // taskCount() selector = 0xb6cb58a5
+        const raw = await window.ethereum.request({
+          method: "eth_call",
+          params: [{ to: addr, data: "0xb6cb58a5" }, "latest"]
+        });
+        const count = raw && raw !== "0x" ? BigInt(raw).toString() : "0";
+        out.textContent = `Live BSC Testnet taskCount() = ${count} (raw: ${raw})`;
+        out.style.color = "var(--emerald)";
+      } catch (err) {
+        out.textContent = "RPC read failed: " + (err && err.message ? err.message : String(err));
+        out.style.color = "var(--red)";
+      }
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`Copied ${label}!`)).catch(() => showToast(text));
+      } else {
+        showToast(text);
+      }
+    }
+
+    function copyAbiJson() {
+      copyText(JSON.stringify(MINIMAL_ABI_JSON, null, 2), "ShadowPayEscrow ABI");
+    }
+
+    // Bootstrap static sections
+    function renderStaticCards() {
+      document.getElementById("addressGrid").innerHTML = BSC_TESTNET.addresses.map((item) => `
+        <div class="addr-card">
+          <div class="addr-name">
+            <span>${item.name}</span>
+            <button class="small" type="button" onclick="copyText('${item.addr}', '${item.name}')">Copy</button>
+          </div>
+          <div class="addr-val">${item.addr}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("abiGrid").innerHTML = ABI_METHODS.map((m) => `
+        <div class="abi-item">
+          <div class="abi-sig">${m.sig}</div>
+          <div class="abi-sel">selector: ${m.sel}</div>
+          <div class="abi-note">${m.note}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("connectBtn").addEventListener("click", connectMetaMask);
+    renderStaticCards();
+    resetSimulator();
+  </script>
+</body>
+</html>

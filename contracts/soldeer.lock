@@ -1,0 +1,29 @@
+version = 2
+
+[[dependencies]]
+name = "@encrypted-types"
+version = "0.0.4"
+url = "https://soldeer-revisions.s3.amazonaws.com/@encrypted-types/0_0_4_17-03-2026_15:04:04_encrypted-types.zip"
+checksum = "bd52cab2aaeb7083892adab700e292a5b93d9a7f321f1eb1e3aef6d7f86f2977"
+integrity = "443255d91dbfb920c9fabf76338db99ae2a60f6aefcff5cd79c21fda8c504707"
+
+[[dependencies]]
+name = "@fhevm-forge"
+version = "0.14.1"
+url = "https://soldeer-revisions.s3.amazonaws.com/@fhevm-forge/0_14_1_14-12-2026_14:35:12_payload.zip"
+checksum = "2ae1b110d948af64485ad9c9034498e190276c317c21d37c132272d6a5acb38c"
+integrity = "8ab462798c17072081760d85ba06a8b82af01316de6ef9de8044c83908f4526f"
+
+[[dependencies]]
+name = "@fhevm-solidity"
+version = "0.14.9"
+url = "https://soldeer-revisions.s3.amazonaws.com/@fhevm-solidity/0_14_9_09-12-2026_19:30:01_library-solidity.zip"
+checksum = "a408da64c9fe7902f5cabec4c428b858fbb0dd046ada57a43fdcaa646ed36d26"
+integrity = "04359dfdd938b4ddade8184aea1baf3078a6b25a1dcf6efa7762a960136b292a"
+
+[[dependencies]]
+name = "forge-std"
+version = "1.11.0"
+url = "https://soldeer-revisions.s3.amazonaws.com/forge-std/1_11_0_09-10-2025_06:23:22_forge-std-1.11.zip"
+checksum = "0290ef84c693dc9086f98f6a9b4a69dc5c2b6aa1cfe10a989bd1def1a456c099"
+integrity = "84aa7d32f8c7329468cf16f31f0f74e68072e634fdbde98f3bb00c6b136103b2"

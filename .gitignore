@@ -1,0 +1,10 @@
+.env
+.env.*
+*.key
+*.pem
+broadcast/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/dependencies/
+.DS_Store

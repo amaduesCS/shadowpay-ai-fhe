@@ -1,0 +1,4 @@
+forge-std/=dependencies/forge-std-1.11.0/src/
+@fhevm/forge/=dependencies/@fhevm-forge-0.14.1/src/
+@fhevm/solidity/=dependencies/@fhevm-solidity-0.14.9/
+encrypted-types/=dependencies/@encrypted-types-0.0.4/
