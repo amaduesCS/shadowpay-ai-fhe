@@ -4,7 +4,7 @@
 > Aligned with Zama's official *"payments for AI agents"* & *"sealed-bid"* privacy prompts.
 > Built with **`@fhevm/solidity v0.14.9`**, **`@fhevm/forge v0.14.1`**, **`ZamaBscConfig`**, and **ERC-7984 (`cUSDC`)** on BNB Smart Chain.
 >
-> **Live Interactive FHE Demo**: https://shah-limon.github.io/devcrypto-hub/shadowpay/index.html
+> **Live Interactive FHE Demo**: https://amaduescs.github.io/devcrypto-hub/shadowpay/index.html
 
 ---
 
